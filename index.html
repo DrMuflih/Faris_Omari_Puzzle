@@ -2,51 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adventure Quiz for Kids</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kids Adventure Quiz v3</title>
 <style>
-body{font-family:Arial,sans-serif;background:linear-gradient(to bottom,#87CEEB,#fff);text-align:center;padding:20px;margin:0}
-.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-h1{color:#ff6600}.score{font-size:24px;margin-bottom:20px}
-.question{display:none}.question.active{display:block}
-img{width:250px;max-width:90%;border-radius:15px;margin:15px 0}
-button{display:block;width:90%;max-width:400px;margin:10px auto;padding:15px;font-size:20px;border:none;border-radius:12px;cursor:pointer;background:#4CAF50;color:white}
-.feedback{font-size:26px;margin-top:15px;font-weight:bold;min-height:40px}
-.correct{color:green}.wrong{color:red}.final{display:none;font-size:30px;color:#ff6600}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#60a5fa,#fde68a);padding:20px}
+.wrap{max-width:900px;margin:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+h1{text-align:center;color:#ea580c}
+.score{text-align:center;font-size:24px;margin-bottom:18px}
+.q{display:none;text-align:center}.q.active{display:block}
+button{display:block;width:min(420px,95%);margin:10px auto;padding:14px;border:none;border-radius:14px;background:#22c55e;color:#fff;font-size:20px;cursor:pointer}
+.fb{min-height:40px;font-size:28px;font-weight:bold}
+.good{color:#16a34a}.bad{color:#dc2626}
+#done{display:none;text-align:center;font-size:32px;color:#9333ea}
+.music{display:flex;justify-content:center;gap:10px;margin-bottom:15px}
+.music button{width:auto;padding:10px 16px;font-size:16px;background:#3b82f6}
 </style>
 </head>
 <body>
-<div class="container">
-<h1>🌟 Grand Explorer Quiz 🌟</h1>
-<div class="score">Score: <span id="score">0</span> / 5</div>
+<div class='wrap'>
+<h1>🎵 Grand Explorer Quiz 🎵</h1>
 
-<div class="question active"><h2>🎵 Sound Challenge</h2><p>Which two words sound the same?</p><button onclick="check(true)">Flour + Flower</button><button onclick="check(false)">Car + Bicycle</button><div class="feedback"></div></div>
-
-<div class="question"><h2>🤧 Allergy Mission</h2><p>Which one may make you sneeze?</p><button onclick="check(true)">Pepper</button><button onclick="check(false)">Pizza</button><button onclick="check(false)">Ice Cream</button><button onclick="check(false)">Cookies</button><div class="feedback"></div></div>
-
-<div class="question"><h2>🕷 Hero Costume Hunt</h2><p>Which suit looks like Spiderman?</p><button onclick="check(true)">Red & Blue Web Suit</button><button onclick="check(false)">Batman Suit</button><button onclick="check(false)">Superman Suit</button><button onclick="check(false)">Iron Helmet</button><div class="feedback"></div></div>
-
-<div class="question"><h2>🎂 Birthday Mission</h2><p>How old are you?</p><button onclick="check(true)">6 Candles 🎂</button><button onclick="check(false)">6 Chickens 🐔</button><button onclick="check(false)">5 Eggs 🥚</button><button onclick="check(false)">3 Cars 🚗</button><div class="feedback"></div></div>
-
-<div class="question"><h2>🤖 Toy Memory Challenge</h2><p>Which toy was the last gift?</p><button onclick="check(false)">Airplane ✈️</button><button onclick="check(false)">Truck 🚚</button><button onclick="check(false)">Printer 🖨️</button><button onclick="check(true)">Drawing Robot 🤖</button><div class="feedback"></div></div>
-
-<div class="final" id="finalMsg">🏆 AMAZING! You finished the quest! 🎉</div>
+<div class="music">
+<button onclick="playMusic()">▶️ Play Music</button>
+<button onclick="pauseMusic()">⏸ Pause</button>
 </div>
 
+<div class='score'>Score: <span id='score'>0</span> / 3</div>
+
+<div class='q active'>
+<h2>🎵 Which sounds the same?</h2>
+<button onclick='ans(true)'>Flour + Flower</button>
+<button onclick='ans(false)'>Car + Bicycle</button>
+<div class='fb'></div>
+</div>
+
+<div class='q'>
+<h2>🤧 Which makes you sneeze?</h2>
+<button onclick='ans(true)'>Pepper</button>
+<button onclick='ans(false)'>Pizza</button>
+<button onclick='ans(false)'>Cookies</button>
+<div class='fb'></div>
+</div>
+
+<div class='q'>
+<h2>🤖 Which was your last gift?</h2>
+<button onclick='ans(false)'>Truck</button>
+<button onclick='ans(false)'>Airplane</button>
+<button onclick='ans(true)'>Drawing Robot</button>
+<div class='fb'></div>
+</div>
+
+<div id='done'>🏆 You finished the adventure! 🎉</div>
+</div>
+
+<audio id="bgm" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73465.mp3?filename=kids-happy-fun-11254.mp3" type="audio/mpeg">
+</audio>
+
 <script>
-let current=0, score=0;
-const questions=document.querySelectorAll('.question');
-function check(correct){
-let feedback=questions[current].querySelector('.feedback');
-if(correct){score++;document.getElementById('score').innerText=score;feedback.innerHTML='✅ Correct!';feedback.className='feedback correct';}
-else{feedback.innerHTML='❌ Wrong!';feedback.className='feedback wrong';}
+let i=0,s=0; const qs=document.querySelectorAll('.q');
+const music=document.getElementById('bgm');
+
+function playMusic(){music.play();}
+function pauseMusic(){music.pause();}
+
+function ans(ok){
+const fb=qs[i].querySelector('.fb');
+if(ok){s++;score.textContent=s;fb.textContent='✅ Awesome!';fb.className='fb good';}
+else{fb.textContent='❌ Try again!';fb.className='fb bad';}
 setTimeout(()=>{
-questions[current].classList.remove('active');
-current++;
-if(current<questions.length){questions[current].classList.add('active');}
-else{document.getElementById('finalMsg').style.display='block';}
+qs[i].classList.remove('active'); i++;
+if(i<qs.length) qs[i].classList.add('active');
+else done.style.display='block';
 },1200);
 }
 </script>
-</body>
-</html>
+</body></html>
