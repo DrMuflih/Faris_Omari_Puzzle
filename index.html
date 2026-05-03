@@ -2,75 +2,611 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Faris Quiz v4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faris's Adventure Quiz!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#60a5fa,#fde68a);padding:20px}
-.wrap{max-width:920px;margin:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
-h1{text-align:center;color:#ea580c}
-.score{text-align:center;font-size:24px;margin-bottom:18px}
-.q{display:none;text-align:center}.q.active{display:block}
-button{display:block;width:min(420px,95%);margin:10px auto;padding:14px;border:none;border-radius:14px;background:#22c55e;color:#fff;font-size:20px;cursor:pointer}
-.fb{min-height:44px;font-size:30px;font-weight:bold}
-.good{color:#16a34a}.bad{color:#dc2626}
-#done{display:none;text-align:center;font-size:34px;color:#9333ea}
-.cheer{font-size:18px;color:#2563eb}
+:root{--red:#E24B4A;--red-l:#FCEBEB;--blue:#185FA5;--blue-l:#E6F1FB;--teal:#1D9E75;--teal-l:#EAF3DE;--purple:#534AB7;--purp-l:#EEEDFE;--amber:#EF9F27;--coral:#D85A30;--green:#3B6D11;--dark:#1a1a2e;--gray:#888780}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#f0eeff;background-image:radial-gradient(circle at 15% 20%,rgba(83,74,183,.12) 0%,transparent 45%),radial-gradient(circle at 85% 75%,rgba(29,158,117,.10) 0%,transparent 45%);min-height:100vh;padding:0 0 60px;overflow-x:hidden}
+.hero{background:linear-gradient(135deg,#534AB7 0%,#7F77DD 50%,#1D9E75 100%);padding:28px 20px 36px;text-align:center;position:relative;overflow:hidden;box-shadow:0 6px 30px rgba(83,74,183,.35)}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0px,rgba(255,255,255,.04) 2px,transparent 2px,transparent 14px)}
+.hero-emoji{font-size:52px;display:block;margin-bottom:6px;animation:float 3s ease-in-out infinite;position:relative}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hero h1{font-family:'Fredoka One',cursive;font-size:clamp(28px,7vw,46px);color:#fff;letter-spacing:1px;text-shadow:0 3px 12px rgba(0,0,0,.25);position:relative}
+.hero p{font-size:clamp(14px,3.5vw,17px);color:rgba(255,255,255,.85);margin-top:6px;position:relative}
+.scorebar{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:50px;padding:10px 28px;margin:-20px auto 0;width:fit-content;box-shadow:0 4px 20px rgba(83,74,183,.2);position:relative;z-index:10}
+.star{font-size:26px;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.star.lit{transform:scale(1.35)}
+.score-lbl{font-size:15px;font-weight:700;color:var(--dark)}
+.content{max-width:680px;margin:0 auto;padding:32px 16px 0}
+.q-wrap{margin-bottom:36px}
+.q-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 16px;border-radius:50px;font-size:13px;font-weight:700;margin-bottom:12px}
+.bp{background:var(--purple);color:#fff}.br{background:var(--red);color:#fff}.bc{background:var(--coral);color:#fff}.bt{background:var(--teal);color:#fff}.bb{background:var(--blue);color:#fff}
+.q-card{background:#fff;border-radius:24px;padding:24px 20px 18px;box-shadow:0 4px 24px rgba(83,74,183,.1);border:2px solid rgba(83,74,183,.08)}
+.q-title{font-family:'Fredoka One',cursive;font-size:clamp(17px,4.5vw,22px);color:var(--dark);text-align:center;margin-bottom:18px;line-height:1.45}
+.q-hint{font-size:13px;color:var(--gray);text-align:center;margin-top:-10px;margin-bottom:14px}
+.pic-area{display:flex;justify-content:center;margin-bottom:18px}
+.pic-area svg{border-radius:16px;max-width:100%}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.opt-btn{border-radius:16px;border:2px solid #e8e4f8;background:#faf9ff;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;font-family:'Nunito',sans-serif;font-size:clamp(13px,3.5vw,15px);font-weight:700;color:var(--dark);transition:transform .15s,background .15s,border-color .15s;text-align:left;width:100%}
+.opt-btn:hover:not([disabled]){transform:scale(1.05) translateY(-2px);background:#f0eeff;border-color:var(--purple);box-shadow:0 4px 16px rgba(83,74,183,.18)}
+.opt-btn.correct{background:var(--teal-l);border-color:var(--teal);color:var(--green);animation:cpop .4s cubic-bezier(.34,1.56,.64,1)}
+.opt-btn.wrong{background:var(--red-l);border-color:var(--red);color:#501313;animation:shake .4s ease}
+.opt-btn.locked{pointer-events:none}
+@keyframes cpop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opt-icon{font-size:26px;flex-shrink:0;line-height:1}
+.feedback{text-align:center;font-size:15px;font-weight:700;margin-top:14px;min-height:24px;border-radius:12px;padding:4px 8px}
+.fb-ok{color:var(--green);background:var(--teal-l)}
+.fb-no{color:#791F1F;background:var(--red-l)}
+.done-banner{display:none;background:linear-gradient(135deg,var(--teal-l),var(--purp-l));border:2px solid var(--teal);border-radius:24px;padding:28px 20px;text-align:center;margin-top:8px;animation:fadeIn .6s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.done-banner h2{font-family:'Fredoka One',cursive;font-size:clamp(22px,6vw,32px);color:var(--purple);margin-bottom:8px}
+.done-banner p{font-size:16px;color:var(--green);font-weight:700}
+.done-emoji{font-size:56px;display:block;margin-bottom:10px;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.flash.show{opacity:1}
+.flash-inner{font-size:80px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{0%{transform:scale(.1) rotate(-25deg)}70%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.cp{position:fixed;top:-10px;width:10px;height:10px;border-radius:2px;animation:fall linear forwards;pointer-events:none;z-index:998}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.music-btn{position:fixed;bottom:22px;right:22px;z-index:9999;width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#EF9F27,#E24B4A);box-shadow:0 4px 22px rgba(239,159,39,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;transition:transform .2s;user-select:none;animation:musicPulse 2s ease-in-out infinite}
+.music-btn:hover{transform:scale(1.15) rotate(10deg)}
+.music-btn.muted{background:linear-gradient(135deg,#888780,#5F5E5A);box-shadow:0 4px 18px rgba(0,0,0,.2);animation:none}
+@keyframes musicPulse{0%,100%{box-shadow:0 4px 22px rgba(239,159,39,.5)}50%{box-shadow:0 4px 32px rgba(239,159,39,.85),0 0 0 8px rgba(239,159,39,.15)}}
+#reward-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9000;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+#reward-overlay.show{opacity:1}
+#reward-box{background:#fff;border-radius:28px;padding:24px 20px 18px;max-width:360px;width:92%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.35);transform:scale(.85);transition:transform .3s}
+#reward-overlay.show #reward-box{transform:scale(1)}
+.reward-close-btn{background:linear-gradient(135deg,#534AB7,#1D9E75);color:#fff;border:none;border-radius:50px;padding:10px 32px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(83,74,183,.4);margin-top:12px}
+#reward-msg{font-family:'Fredoka One',cursive;font-size:18px;color:#1a1a2e;margin:10px 0 4px;line-height:1.4}
+@media(max-width:420px){.opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class='wrap'>
-<h1>🌟 Faris Adventure Quiz 🌟</h1>
-<div class='score'>Score: <span id='score'>0</span> / 5</div>
 
-<div class='q active'><h2>🎵 Which two sound the same?</h2>
-<button onclick='ans(true)'>Flour + Flower</button><button onclick='ans(false)'>Car + Bicycle</button><div class='fb'></div><div class='cheer'></div></div>
-
-<div class='q'><h2>🤧 Which may make you sneeze?</h2>
-<button onclick='ans(true)'>Pepper 🌶️</button><button onclick='ans(false)'>Pizza 🍕</button><button onclick='ans(false)'>Ice Cream 🍨</button><button onclick='ans(false)'>Cookies 🍪</button><div class='fb'></div><div class='cheer'></div></div>
-
-<div class='q'><h2>🕷 Which looks like a web hero suit?</h2>
-<button onclick='ans(true)'>Spiderman 🕷️</button><button onclick='ans(false)'>Dark Bat Suit</button><button onclick='ans(false)'>Blue Cape Suit</button><button onclick='ans(false)'>Gold Robot Suit</button><div class='fb'></div><div class='cheer'></div></div>
-
-<div class='q'><h2>🎂 How old are you?</h2>
-<button onclick='ans(true)'>6 Candles 🎂</button><button onclick='ans(false)'>7 Chickens 🐔</button><button onclick='ans(false)'>5 Eggs 🥚</button><button onclick='ans(false)'>3 Cars 🚗</button><div class='fb'></div><div class='cheer'></div></div>
-
-<div class='q'><h2>🤖 Which was your last gift?</h2>
-<button onclick='ans(false)'>Airplane ✈️</button><button onclick='ans(false)'>Truck 🚚</button><button onclick='ans(false)'>Printer 🖨️</button><button onclick='ans(true)'>Drawing Robot 🤖</button><div class='fb'></div><div class='cheer'></div></div>
-
-<div id='done'>🏆 AMAZING FARIS! You finished the adventure! 🎉</div>
+<div class="hero">
+  <span class="hero-emoji">&#x1F680;</span>
+  <h1>Faris's Adventure Quiz!</h1>
+  <p>Five epic challenges for a brave explorer!</p>
+</div>
+<div class="scorebar">
+  <span class="star" id="s1">&#x2B50;</span>
+  <span class="star" id="s2">&#x2B50;</span>
+  <span class="star" id="s3">&#x2B50;</span>
+  <span class="star" id="s4">&#x2B50;</span>
+  <span class="star" id="s5">&#x2B50;</span>
+  <span class="score-lbl" id="slbl">&nbsp;0 / 5 stars</span>
 </div>
 
-<audio id="clap">
-<source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_12b0c7443e.mp3?filename=small-crowd-applause-6713.mp3" type="audio/mpeg">
-</audio>
+<div class="content">
+
+<!-- Q1 -->
+<div class="q-wrap">
+  <div class="q-badge bb">&#x1F442; Question 1 &mdash; Sound Challenge</div>
+  <div class="q-card">
+    <div class="q-title">&#x1F50A; Two of these words sound EXACTLY the same! Which pair?</div>
+    <div class="pic-area">
+      <svg width="100%" viewBox="0 0 580 140" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(8,8)">
+          <rect x="0" y="0" width="128" height="124" rx="12" fill="#FFF8EE" stroke="#EF9F27" stroke-width="1.8"/>
+          <ellipse cx="38" cy="108" rx="30" ry="5" fill="#D3D1C7" stroke="#B4B2A9" stroke-width="1"/>
+          <rect x="12" y="82" width="52" height="26" rx="6" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <path d="M12 82 Q19 74 26 82 Q33 74 40 82 Q47 74 54 82 Q59 77 64 82" fill="#ED93B1" stroke="#D4537E" stroke-width="1"/>
+          <rect x="18" y="60" width="40" height="24" rx="5" fill="#CECBF6" stroke="#534AB7" stroke-width="1.2"/>
+          <path d="M18 60 Q24 53 30 60 Q36 53 42 60 Q48 53 54 60 Q57 56 58 60" fill="#AFA9EC" stroke="#7F77DD" stroke-width="1"/>
+          <rect x="24" y="46" width="5" height="16" rx="2" fill="#E24B4A"/>
+          <rect x="36" y="46" width="5" height="16" rx="2" fill="#EF9F27"/>
+          <rect x="48" y="46" width="5" height="16" rx="2" fill="#7F77DD"/>
+          <ellipse cx="26" cy="44" rx="3" ry="4" fill="#FAC775" stroke="#EF9F27" stroke-width=".8"/>
+          <ellipse cx="38" cy="44" rx="3" ry="4" fill="#FAC775" stroke="#EF9F27" stroke-width=".8"/>
+          <ellipse cx="50" cy="44" rx="3" ry="4" fill="#FAC775" stroke="#EF9F27" stroke-width=".8"/>
+          <circle cx="22" cy="94" r="3" fill="#534AB7"/>
+          <circle cx="32" cy="91" r="3" fill="#1D9E75"/>
+          <circle cx="42" cy="94" r="3" fill="#E24B4A"/>
+          <circle cx="52" cy="91" r="3" fill="#EF9F27"/>
+          <ellipse cx="96" cy="105" rx="26" ry="8" fill="#D3D1C7" stroke="#B4B2A9" stroke-width="1"/>
+          <path d="M70 85 Q70 108 96 108 Q122 108 122 85 Z" fill="#CECBF6" stroke="#534AB7" stroke-width="1.2"/>
+          <ellipse cx="96" cy="85" rx="26" ry="9" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.2"/>
+          <ellipse cx="96" cy="85" rx="22" ry="7" fill="white" stroke="#B5D4F4" stroke-width="1"/>
+          <ellipse cx="86" cy="84" rx="5" ry="3" fill="none" stroke="#E24B4A" stroke-width="2.5"/>
+          <ellipse cx="97" cy="82" rx="5" ry="3" fill="none" stroke="#EF9F27" stroke-width="2.5"/>
+          <ellipse cx="108" cy="84" rx="5" ry="3" fill="none" stroke="#1D9E75" stroke-width="2.5"/>
+          <ellipse cx="91" cy="88" rx="4" ry="2.5" fill="none" stroke="#534AB7" stroke-width="2.5"/>
+          <ellipse cx="103" cy="87" rx="4" ry="2.5" fill="none" stroke="#D4537E" stroke-width="2.5"/>
+          <line x1="118" y1="72" x2="108" y2="96" stroke="#888780" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="120" cy="70" rx="5" ry="3" fill="#B4B2A9" stroke="#888780" stroke-width="1" transform="rotate(-30 120 70)"/>
+          <ellipse cx="64" cy="118" rx="28" ry="9" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="52" cy="112" rx="14" ry="9" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="76" cy="112" rx="14" ry="9" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="64" cy="108" rx="16" ry="9" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="58" cy="104" rx="8" ry="6" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="70" cy="103" rx="8" ry="6" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <ellipse cx="64" cy="100" rx="7" ry="5" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <circle cx="44" cy="95" r="4" fill="white" stroke="#D3D1C7" stroke-width="1" opacity=".8"/>
+          <circle cx="38" cy="88" r="3" fill="white" stroke="#D3D1C7" stroke-width="1" opacity=".5"/>
+          <circle cx="84" cy="94" r="4" fill="white" stroke="#D3D1C7" stroke-width="1" opacity=".8"/>
+          <circle cx="90" cy="87" r="3" fill="white" stroke="#D3D1C7" stroke-width="1" opacity=".5"/>
+          <text x="64" y="134" text-anchor="middle" font-size="12" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">Flour</text>
+        </g>
+        <g transform="translate(155,10)">
+          <circle cx="47" cy="47" r="11" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="47" cy="28" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="47" cy="66" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="30" cy="38" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="64" cy="38" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="30" cy="56" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="64" cy="56" r="10" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/>
+          <circle cx="47" cy="47" r="12" fill="#FAC775" stroke="#EF9F27" stroke-width="1.5"/>
+          <line x1="47" y1="76" x2="47" y2="108" stroke="#639922" stroke-width="3"/>
+          <ellipse cx="35" cy="93" rx="13" ry="7" fill="#9FE1CB" stroke="#1D9E75" stroke-width="1" transform="rotate(-30 35 93)"/>
+          <text x="47" y="126" text-anchor="middle" font-size="13" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">Flower</text>
+        </g>
+        <g transform="translate(305,18)">
+          <rect x="5" y="38" width="110" height="42" rx="8" fill="#AFA9EC" stroke="#534AB7" stroke-width="2"/>
+          <rect x="22" y="18" width="72" height="34" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width="1.5"/>
+          <rect x="27" y="22" width="28" height="22" rx="3" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <rect x="62" y="22" width="28" height="22" rx="3" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <circle cx="25" cy="82" r="14" fill="#2C2C2A"/><circle cx="25" cy="82" r="7" fill="#888780"/>
+          <circle cx="95" cy="82" r="14" fill="#2C2C2A"/><circle cx="95" cy="82" r="7" fill="#888780"/>
+          <rect x="0" y="46" width="12" height="10" rx="3" fill="#FAC775"/>
+          <rect x="108" y="46" width="12" height="10" rx="3" fill="#E24B4A"/>
+          <text x="60" y="115" text-anchor="middle" font-size="13" font-weight="bold" fill="#26215C" font-family="Nunito,sans-serif">Car</text>
+        </g>
+        <g transform="translate(454,10)">
+          <circle cx="55" cy="68" r="32" fill="none" stroke="#534AB7" stroke-width="3"/>
+          <circle cx="55" cy="68" r="6" fill="#534AB7"/>
+          <circle cx="5" cy="68" r="32" fill="none" stroke="#534AB7" stroke-width="3"/>
+          <circle cx="5" cy="68" r="6" fill="#534AB7"/>
+          <line x1="5" y1="68" x2="30" y2="34" stroke="#534AB7" stroke-width="2.5"/>
+          <line x1="30" y1="34" x2="55" y2="68" stroke="#534AB7" stroke-width="2.5"/>
+          <line x1="30" y1="34" x2="5" y2="68" stroke="#534AB7" stroke-width="2.5"/>
+          <rect x="20" y="26" width="20" height="10" rx="4" fill="#D85A30"/>
+          <rect x="50" y="22" width="16" height="6" rx="3" fill="#444441"/>
+          <text x="30" y="119" text-anchor="middle" font-size="13" font-weight="bold" fill="#26215C" font-family="Nunito,sans-serif">Bicycle</text>
+        </g>
+      </svg>
+    </div>
+    <div class="opts" id="q1">
+      <button class="opt-btn" onclick="pick(1,'w',this)"><span class="opt-icon">&#x1F697;</span>Car and Bicycle</button>
+      <button class="opt-btn" onclick="pick(1,'c',this)"><span class="opt-icon">&#x1F338;</span>Flour and Flower</button>
+      <button class="opt-btn" onclick="pick(1,'w',this)"><span class="opt-icon">&#x1F33A;</span>Flower and Car</button>
+      <button class="opt-btn" onclick="pick(1,'w',this)"><span class="opt-icon">&#x1F392;</span>Flour and Bicycle</button>
+    </div>
+    <div class="feedback" id="f1"></div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="q-wrap">
+  <div class="q-badge br">&#x1F575;&#xFE0F; Question 2 &mdash; Mystery Allergy Mission</div>
+  <div class="q-card">
+    <div class="q-title">&#x1F927; Faris is allergic to one of these foods &mdash; or so he claims! Which one?</div>
+    <div class="pic-area">
+      <svg width="240" height="175" viewBox="0 0 240 175" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="240" height="175" rx="16" fill="#FFF3F0"/>
+        <circle cx="120" cy="78" r="55" fill="#F5C4B3" stroke="#D85A30" stroke-width="2"/>
+        <path d="M100 65 Q108 57 116 65" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M124 65 Q132 57 140 65" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="100" cy="82" rx="12" ry="8" fill="#F09595" opacity=".5"/>
+        <ellipse cx="140" cy="82" rx="12" ry="8" fill="#F09595" opacity=".5"/>
+        <ellipse cx="120" cy="90" rx="11" ry="8" fill="#F09595" stroke="#E24B4A" stroke-width="1.2"/>
+        <path d="M104 103 Q120 117 136 103" fill="none" stroke="#A32D2D" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M97 70 Q88 82 84 94" fill="none" stroke="#85B7EB" stroke-width="2" stroke-linecap="round"/>
+        <path d="M143 70 Q152 82 156 94" fill="none" stroke="#85B7EB" stroke-width="2" stroke-linecap="round"/>
+        <text x="80" y="104" font-size="15">&#x1F4A7;</text>
+        <text x="145" y="104" font-size="15">&#x1F4A7;</text>
+        <path d="M116 97 Q112 120 110 134" fill="none" stroke="#9FE1CB" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="50" cy="100" rx="30" ry="18" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+        <ellipse cx="30" cy="102" rx="16" ry="12" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+        <ellipse cx="68" cy="104" rx="16" ry="11" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+        <text x="50" y="105" text-anchor="middle" font-size="9" font-weight="bold" fill="#888780" font-family="Nunito,sans-serif">ACHOO!</text>
+        <path d="M120 106 Q88 103 70 102" fill="none" stroke="#B4B2A9" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <path d="M86 58 Q90 30 120 25 Q150 30 154 58" fill="#633806" stroke="#412402" stroke-width="1.5"/>
+        <rect x="70" y="50" width="100" height="12" rx="6" fill="#E24B4A" stroke="#A32D2D" stroke-width="1"/>
+        <text x="120" y="162" text-anchor="middle" font-size="12" font-weight="bold" fill="#712B13" font-family="Nunito,sans-serif">The sneezing explorer!</text>
+      </svg>
+    </div>
+    <div class="opts" id="q2">
+      <button class="opt-btn" onclick="pick(2,'w',this)"><span class="opt-icon">&#x1F355;</span>Pizza</button>
+      <button class="opt-btn" onclick="pick(2,'w',this)"><span class="opt-icon">&#x1F366;</span>Ice Cream</button>
+      <button class="opt-btn" onclick="pick(2,'c',this)"><span class="opt-icon">&#x1F336;&#xFE0F;</span>Pepper</button>
+      <button class="opt-btn" onclick="pick(2,'w',this)"><span class="opt-icon">&#x1F36A;</span>Cookies</button>
+    </div>
+    <div class="feedback" id="f2"></div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="q-wrap">
+  <div class="q-badge bp">&#x1F578;&#xFE0F; Question 3 &mdash; Hero Costume Hunt</div>
+  <div class="q-card">
+    <div class="q-title">&#x1F577;&#xFE0F; Your favourite web-shooting hero needs their costume! Which one?</div>
+    <div class="pic-area">
+      <svg width="100%" viewBox="0 0 580 155" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(10,10)">
+          <rect x="1" y="1" width="128" height="140" rx="13" fill="none" stroke="#639922" stroke-width="3" stroke-dasharray="6 3"/>
+          <rect x="8" y="8" width="114" height="125" rx="11" fill="#FCEBEB" stroke="#E24B4A" stroke-width="1.5"/>
+          <rect x="22" y="35" width="86" height="85" rx="10" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/>
+          <ellipse cx="65" cy="40" rx="30" ry="28" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/>
+          <ellipse cx="54" cy="35" rx="10" ry="8" fill="white" stroke="#A32D2D" stroke-width="1"/>
+          <ellipse cx="76" cy="35" rx="10" ry="8" fill="white" stroke="#A32D2D" stroke-width="1"/>
+          <path d="M35 30 Q65 14 95 30" fill="none" stroke="#00000044" stroke-width=".9"/>
+          <path d="M36 42 Q65 28 94 42" fill="none" stroke="#00000044" stroke-width=".9"/>
+          <path d="M65 12 L65 68" stroke="#00000044" stroke-width=".9"/>
+          <path d="M40 14 L90 66" stroke="#00000044" stroke-width=".7"/>
+          <path d="M90 14 L40 66" stroke="#00000044" stroke-width=".7"/>
+          <path d="M22 70 Q65 55 108 70" fill="none" stroke="#00000044" stroke-width=".9"/>
+          <path d="M22 90 Q65 75 108 90" fill="none" stroke="#00000044" stroke-width=".9"/>
+          <path d="M22 110 Q65 95 108 110" fill="none" stroke="#00000044" stroke-width=".9"/>
+          <line x1="65" y1="68" x2="65" y2="120" stroke="#00000044" stroke-width=".9"/>
+          <rect x="22" y="95" width="86" height="25" rx="5" fill="#185FA5" stroke="#0C447C" stroke-width="1"/>
+          <text x="65" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#3B6D11" font-family="Nunito,sans-serif">Spiderman &#x2713;</text>
+        </g>
+        <g transform="translate(155,10)">
+          <rect x="8" y="8" width="114" height="125" rx="11" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.5"/>
+          <rect x="22" y="35" width="86" height="85" rx="10" fill="#185FA5" stroke="#0C447C" stroke-width="1.5"/>
+          <ellipse cx="65" cy="40" rx="30" ry="28" fill="#185FA5" stroke="#0C447C" stroke-width="1.5"/>
+          <path d="M42 18 Q65 10 88 18 L95 38 Q65 28 35 38 Z" fill="#E24B4A"/>
+          <text x="65" y="65" text-anchor="middle" font-size="26" font-weight="bold" fill="#E24B4A" font-family="Nunito,sans-serif">S</text>
+          <rect x="30" y="75" width="70" height="10" rx="5" fill="#EF9F27"/>
+          <text x="65" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#0C447C" font-family="Nunito,sans-serif">Superman</text>
+        </g>
+        <g transform="translate(300,10)">
+          <rect x="8" y="8" width="114" height="125" rx="11" fill="#F1EFE8" stroke="#888780" stroke-width="1.5"/>
+          <rect x="22" y="35" width="86" height="85" rx="10" fill="#444441" stroke="#2C2C2A" stroke-width="1.5"/>
+          <ellipse cx="65" cy="40" rx="30" ry="28" fill="#2C2C2A" stroke="#444441" stroke-width="1.5"/>
+          <path d="M38 28 L30 14 L44 24 L65 18 L86 24 L100 14 L92 28" fill="#444441"/>
+          <ellipse cx="53" cy="36" rx="8" ry="6" fill="#EF9F27"/>
+          <ellipse cx="77" cy="36" rx="8" ry="6" fill="#EF9F27"/>
+          <text x="65" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#444441" font-family="Nunito,sans-serif">Batman</text>
+        </g>
+        <g transform="translate(445,10)">
+          <rect x="8" y="8" width="114" height="125" rx="11" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/>
+          <rect x="22" y="35" width="86" height="85" rx="10" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/>
+          <ellipse cx="65" cy="42" rx="30" ry="30" fill="#EF9F27" stroke="#BA7517" stroke-width="2"/>
+          <rect x="40" y="22" width="50" height="14" rx="4" fill="#A32D2D"/>
+          <rect x="35" y="34" width="60" height="18" rx="5" fill="#A32D2D"/>
+          <ellipse cx="65" cy="60" rx="12" ry="8" fill="#85B7EB"/>
+          <text x="65" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#A32D2D" font-family="Nunito,sans-serif">Iron Man</text>
+        </g>
+      </svg>
+    </div>
+    <div class="opts" id="q3">
+      <button class="opt-btn" onclick="pick(3,'w',this)"><span class="opt-icon">&#x1F987;</span>Batman's dark armour</button>
+      <button class="opt-btn" onclick="pick(3,'c',this)"><span class="opt-icon">&#x1F577;&#xFE0F;</span>Spiderman!</button>
+      <button class="opt-btn" onclick="pick(3,'w',this)"><span class="opt-icon">&#x1F9B8;</span>Superman's cape suit</button>
+      <button class="opt-btn" onclick="pick(3,'w',this)"><span class="opt-icon">&#x1F527;</span>Iron Man's gold helmet</button>
+    </div>
+    <div class="feedback" id="f3"></div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="q-wrap">
+  <div class="q-badge bc">&#x1F382; Question 4 &mdash; Super Important!</div>
+  <div class="q-card">
+    <div class="q-title">&#x1F914; Hmm... how old are you, brave explorer?</div>
+    <div class="q-hint">Choose very carefully... some answers are very silly!</div>
+    <div class="pic-area">
+      <svg width="100%" viewBox="0 0 580 160" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(10,10)">
+          <ellipse cx="65" cy="138" rx="68" ry="10" fill="#D3D1C7" stroke="#B4B2A9" stroke-width="1"/>
+          <rect x="10" y="100" width="110" height="40" rx="8" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.5"/>
+          <path d="M10 100 Q20 90 30 100 Q40 90 50 100 Q60 90 70 100 Q80 90 90 100 Q100 90 110 100 Q115 94 120 100" fill="#ED93B1" stroke="#D4537E" stroke-width="1"/>
+          <rect x="18" y="68" width="94" height="36" rx="7" fill="#CECBF6" stroke="#534AB7" stroke-width="1.5"/>
+          <path d="M18 68 Q28 58 38 68 Q48 58 58 68 Q68 58 78 68 Q88 58 98 68 Q106 62 112 68" fill="#AFA9EC" stroke="#7F77DD" stroke-width="1"/>
+          <rect x="26" y="42" width="78" height="30" rx="6" fill="#9FE1CB" stroke="#1D9E75" stroke-width="1.5"/>
+          <path d="M26 42 Q34 33 42 42 Q50 33 58 42 Q66 33 74 42 Q82 33 90 42 Q98 36 104 42" fill="#5DCAA5" stroke="#1D9E75" stroke-width="1"/>
+          <rect x="29" y="24" width="8" height="20" rx="3" fill="#E24B4A"/>
+          <rect x="42" y="24" width="8" height="20" rx="3" fill="#EF9F27"/>
+          <rect x="55" y="24" width="8" height="20" rx="3" fill="#7F77DD"/>
+          <rect x="68" y="24" width="8" height="20" rx="3" fill="#1D9E75"/>
+          <rect x="81" y="24" width="8" height="20" rx="3" fill="#D85A30"/>
+          <rect x="94" y="24" width="8" height="20" rx="3" fill="#D4537E"/>
+          <ellipse cx="33" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <ellipse cx="46" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <ellipse cx="59" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <ellipse cx="72" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <ellipse cx="85" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <ellipse cx="98" cy="22" rx="4" ry="5" fill="#FAC775"/>
+          <text x="65" y="155" text-anchor="middle" font-size="11" font-weight="bold" fill="#3B6D11" font-family="Nunito,sans-serif">6 candles!</text>
+        </g>
+        <line x1="148" y1="15" x2="148" y2="145" stroke="#D3D1C7" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <g transform="translate(158,5)">
+          <ellipse cx="16" cy="78" rx="14" ry="11" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <circle cx="16" cy="60" r="10" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <path d="M10 53 L6 46 L14 52" fill="#E24B4A"/><circle cx="19" cy="57" r="2" fill="#2C2C2A"/>
+          <line x1="10" y1="84" x2="6" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="22" y1="84" x2="26" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="50" cy="78" rx="14" ry="11" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <circle cx="50" cy="60" r="10" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <path d="M44 53 L40 46 L48 52" fill="#E24B4A"/><circle cx="53" cy="57" r="2" fill="#2C2C2A"/>
+          <line x1="44" y1="84" x2="40" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="56" y1="84" x2="60" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="84" cy="78" rx="14" ry="11" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <circle cx="84" cy="60" r="10" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <path d="M78 53 L74 46 L82 52" fill="#E24B4A"/><circle cx="87" cy="57" r="2" fill="#2C2C2A"/>
+          <line x1="78" y1="84" x2="74" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="90" y1="84" x2="94" y2="96" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="16" cy="30" rx="14" ry="11" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <circle cx="16" cy="13" r="10" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <path d="M10 6 L6 0 L14 5" fill="#E24B4A"/><circle cx="19" cy="10" r="2" fill="#2C2C2A"/>
+          <ellipse cx="50" cy="30" rx="14" ry="11" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <circle cx="50" cy="13" r="10" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <path d="M44 6 L40 0 L48 5" fill="#E24B4A"/><circle cx="53" cy="10" r="2" fill="#2C2C2A"/>
+          <ellipse cx="84" cy="30" rx="14" ry="11" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <circle cx="84" cy="13" r="10" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.2"/>
+          <path d="M78 6 L74 0 L82 5" fill="#E24B4A"/><circle cx="87" cy="10" r="2" fill="#2C2C2A"/>
+          <ellipse cx="105" cy="72" rx="11" ry="9" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <circle cx="105" cy="57" r="8" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <path d="M100 51 L97 45 L104 50" fill="#E24B4A"/><circle cx="108" cy="55" r="1.8" fill="#2C2C2A"/>
+          <line x1="100" y1="79" x2="97" y2="90" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <line x1="110" y1="79" x2="113" y2="90" stroke="#D85A30" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="112" cy="44" rx="12" ry="7" fill="white" stroke="#EF9F27" stroke-width="1"/>
+          <text x="112" y="47" text-anchor="middle" font-size="6" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">Me too!</text>
+          <polygon points="106,50 110,50 108,54" fill="white" stroke="#EF9F27" stroke-width=".8"/>
+          <text x="50" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">7 chickens?!</text>
+        </g>
+        <line x1="278" y1="15" x2="278" y2="145" stroke="#D3D1C7" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <g transform="translate(288,18)">
+          <ellipse cx="18" cy="72" rx="14" ry="18" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/>
+          <ellipse cx="52" cy="72" rx="14" ry="18" fill="#FAC775" stroke="#BA7517" stroke-width="1.5"/>
+          <ellipse cx="86" cy="72" rx="14" ry="18" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/>
+          <ellipse cx="35" cy="28" rx="14" ry="18" fill="#FAC775" stroke="#BA7517" stroke-width="1.5"/>
+          <ellipse cx="69" cy="28" rx="14" ry="18" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/>
+          <circle cx="32" cy="24" r="2" fill="#633806"/><circle cx="38" cy="24" r="2" fill="#633806"/>
+          <path d="M30 30 Q35 34 40 30" fill="none" stroke="#633806" stroke-width="1" stroke-linecap="round"/>
+          <text x="52" y="112" text-anchor="middle" font-size="11" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">5 eggs?!</text>
+        </g>
+        <line x1="408" y1="15" x2="408" y2="145" stroke="#D3D1C7" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <g transform="translate(418,20)">
+          <rect x="8" y="18" width="130" height="38" rx="7" fill="#AFA9EC" stroke="#534AB7" stroke-width="1.5"/>
+          <rect x="22" y="5" width="90" height="26" rx="6" fill="#CECBF6" stroke="#534AB7" stroke-width="1.2"/>
+          <rect x="26" y="8" width="36" height="18" rx="3" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <rect x="68" y="8" width="36" height="18" rx="3" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <circle cx="28" cy="58" r="13" fill="#2C2C2A"/><circle cx="28" cy="58" r="6" fill="#888780"/>
+          <circle cx="118" cy="58" r="13" fill="#2C2C2A"/><circle cx="118" cy="58" r="6" fill="#888780"/>
+          <rect x="2" y="24" width="12" height="10" rx="3" fill="#FAC775"/>
+          <rect x="132" y="24" width="12" height="10" rx="3" fill="#E24B4A"/>
+          <rect x="20" y="82" width="110" height="32" rx="6" fill="#9FE1CB" stroke="#1D9E75" stroke-width="1.2"/>
+          <rect x="32" y="72" width="76" height="22" rx="5" fill="#5DCAA5" stroke="#1D9E75" stroke-width="1"/>
+          <rect x="36" y="74" width="28" height="16" rx="3" fill="#B5D4F4"/>
+          <rect x="70" y="74" width="28" height="16" rx="3" fill="#B5D4F4"/>
+          <circle cx="36" cy="116" r="11" fill="#2C2C2A"/><circle cx="36" cy="116" r="5" fill="#888780"/>
+          <circle cx="114" cy="116" r="11" fill="#2C2C2A"/><circle cx="114" cy="116" r="5" fill="#888780"/>
+          <rect x="35" y="130" width="86" height="10" rx="4" fill="#F09595" stroke="#E24B4A" stroke-width="1"/>
+          <text x="76" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">3 cars?!</text>
+        </g>
+      </svg>
+    </div>
+    <div class="opts" id="q4">
+      <button class="opt-btn" onclick="pick(4,'w',this)"><span class="opt-icon">&#x1F414;</span>7 chickens old!</button>
+      <button class="opt-btn" onclick="pick(4,'c',this)"><span class="opt-icon">&#x1F382;</span>6 years old!</button>
+      <button class="opt-btn" onclick="pick(4,'w',this)"><span class="opt-icon">&#x1F95A;</span>5 eggs old!</button>
+      <button class="opt-btn" onclick="pick(4,'w',this)"><span class="opt-icon">&#x1F697;</span>3 cars old!</button>
+    </div>
+    <div class="feedback" id="f4"></div>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="q-wrap">
+  <div class="q-badge bt">&#x1F381; Question 5 &mdash; Memory Challenge!</div>
+  <div class="q-card">
+    <div class="q-title">&#x1F914; Which toy did Daddy give you LAST?</div>
+    <div class="pic-area">
+      <svg width="100%" viewBox="0 0 580 165" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(8,12)">
+          <rect x="0" y="0" width="128" height="148" rx="12" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.5"/>
+          <ellipse cx="64" cy="72" rx="48" ry="18" fill="#CECBF6" stroke="#534AB7" stroke-width="1.5"/>
+          <ellipse cx="108" cy="72" rx="14" ry="10" fill="#AFA9EC" stroke="#534AB7" stroke-width="1.2"/>
+          <ellipse cx="20" cy="72" rx="12" ry="8" fill="#AFA9EC" stroke="#534AB7" stroke-width="1"/>
+          <path d="M55 72 L30 45 L80 60 Z" fill="#7F77DD" stroke="#534AB7" stroke-width="1.2"/>
+          <path d="M55 72 L30 99 L80 84 Z" fill="#7F77DD" stroke="#534AB7" stroke-width="1.2"/>
+          <path d="M22 65 L10 42 L32 62 Z" fill="#534AB7"/>
+          <circle cx="80" cy="68" r="5" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <circle cx="66" cy="68" r="5" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <circle cx="52" cy="68" r="5" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <ellipse cx="65" cy="85" rx="12" ry="6" fill="#888780" stroke="#444441" stroke-width="1"/>
+          <text x="64" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#0C447C" font-family="Nunito,sans-serif">Airplane</text>
+        </g>
+        <g transform="translate(153,18)">
+          <rect x="0" y="0" width="128" height="140" rx="12" fill="#FAEEDA" stroke="#EF9F27" stroke-width="1.5"/>
+          <rect x="8" y="55" width="94" height="52" rx="6" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/>
+          <rect x="82" y="38" width="32" height="40" rx="6" fill="#F09595" stroke="#E24B4A" stroke-width="1.2"/>
+          <rect x="86" y="42" width="24" height="18" rx="3" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+          <circle cx="28" cy="112" r="16" fill="#2C2C2A" stroke="#444441" stroke-width="2"/>
+          <circle cx="28" cy="112" r="8" fill="#888780"/>
+          <circle cx="78" cy="112" r="16" fill="#2C2C2A" stroke="#444441" stroke-width="2"/>
+          <circle cx="78" cy="112" r="8" fill="#888780"/>
+          <circle cx="106" cy="112" r="14" fill="#2C2C2A" stroke="#444441" stroke-width="2"/>
+          <circle cx="106" cy="112" r="7" fill="#888780"/>
+          <rect x="110" y="58" width="10" height="8" rx="3" fill="#FAC775"/>
+          <rect x="104" y="28" width="6" height="14" rx="3" fill="#888780"/>
+          <line x1="8" y1="72" x2="102" y2="72" stroke="#A32D2D" stroke-width="1" stroke-dasharray="8 4"/>
+          <line x1="8" y1="88" x2="102" y2="88" stroke="#A32D2D" stroke-width="1" stroke-dasharray="8 4"/>
+          <text x="64" y="135" text-anchor="middle" font-size="12" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">Truck</text>
+        </g>
+        <g transform="translate(298,15)">
+          <rect x="0" y="0" width="128" height="144" rx="12" fill="#F1EFE8" stroke="#888780" stroke-width="1.5"/>
+          <rect x="10" y="42" width="108" height="58" rx="8" fill="#444441" stroke="#2C2C2A" stroke-width="1.5"/>
+          <rect x="22" y="36" width="84" height="12" rx="4" fill="#888780"/>
+          <rect x="28" y="68" width="72" height="6" rx="3" fill="#B4B2A9"/>
+          <rect x="34" y="68" width="60" height="28" rx="2" fill="white" stroke="#D3D1C7" stroke-width="1"/>
+          <line x1="40" y1="76" x2="88" y2="76" stroke="#B4B2A9" stroke-width="1.2"/>
+          <line x1="40" y1="82" x2="80" y2="82" stroke="#B4B2A9" stroke-width="1.2"/>
+          <line x1="40" y1="88" x2="84" y2="88" stroke="#EF9F27" stroke-width="1.5"/>
+          <circle cx="98" cy="52" r="5" fill="#1D9E75"/>
+          <circle cx="84" cy="52" r="5" fill="#E24B4A"/>
+          <circle cx="26" cy="52" r="4" fill="#FAC775"/>
+          <rect x="0" y="62" width="12" height="8" rx="2" fill="#5F5E5A"/>
+          <rect x="14" y="98" width="100" height="12" rx="4" fill="#5F5E5A"/>
+          <text x="64" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#444441" font-family="Nunito,sans-serif">Printer</text>
+        </g>
+        <g transform="translate(443,8)">
+          <rect x="1" y="1" width="128" height="154" rx="13" fill="none" stroke="#7F77DD" stroke-width="3" stroke-dasharray="7 4"/>
+          <rect x="6" y="6" width="118" height="144" rx="11" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="1.2"/>
+          <rect x="28" y="80" width="72" height="52" rx="10" fill="#534AB7" stroke="#3C3489" stroke-width="1.8"/>
+          <rect x="36" y="88" width="56" height="34" rx="6" fill="#1D9E75" stroke="#0F6E56" stroke-width="1.2"/>
+          <path d="M42 115 Q52 100 62 108 Q72 116 82 102" fill="none" stroke="#FAC775" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="46" cy="96" r="3" fill="#F4C0D1"/>
+          <circle cx="58" cy="92" r="2" fill="#FAC775"/>
+          <rect x="54" y="68" width="20" height="14" rx="4" fill="#7F77DD" stroke="#534AB7" stroke-width="1.2"/>
+          <rect x="22" y="28" width="84" height="44" rx="14" fill="#7F77DD" stroke="#534AB7" stroke-width="1.8"/>
+          <rect x="36" y="38" width="20" height="16" rx="5" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <rect x="72" y="38" width="20" height="16" rx="5" fill="#FAC775" stroke="#EF9F27" stroke-width="1.2"/>
+          <circle cx="46" cy="46" r="5" fill="#2C2C2A"/><circle cx="82" cy="46" r="5" fill="#2C2C2A"/>
+          <circle cx="48" cy="44" r="1.5" fill="white"/><circle cx="84" cy="44" r="1.5" fill="white"/>
+          <line x1="64" y1="28" x2="64" y2="10" stroke="#534AB7" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="64" cy="8" r="6" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/>
+          <path d="M44 60 Q64 72 84 60" fill="none" stroke="#3C3489" stroke-width="2" stroke-linecap="round"/>
+          <rect x="6" y="86" width="24" height="12" rx="6" fill="#534AB7"/>
+          <rect x="98" y="86" width="24" height="12" rx="6" fill="#534AB7"/>
+          <line x1="6" y1="92" x2="-2" y2="108" stroke="#EF9F27" stroke-width="3" stroke-linecap="round"/>
+          <line x1="-2" y1="108" x2="-6" y2="120" stroke="#E24B4A" stroke-width="2" stroke-linecap="round"/>
+          <rect x="36" y="130" width="20" height="18" rx="6" fill="#3C3489"/>
+          <rect x="72" y="130" width="20" height="18" rx="6" fill="#3C3489"/>
+          <rect x="30" y="144" width="28" height="10" rx="5" fill="#2C2C2A"/>
+          <rect x="70" y="144" width="28" height="10" rx="5" fill="#2C2C2A"/>
+          <rect x="38" y="0" width="52" height="16" rx="6" fill="#E24B4A"/>
+          <text x="64" y="12" text-anchor="middle" font-size="9" font-weight="bold" fill="white" font-family="Nunito,sans-serif">NEW GIFT!</text>
+          <text x="64" y="158" text-anchor="middle" font-size="12" font-weight="bold" fill="#3C3489" font-family="Nunito,sans-serif">Drawing Robot</text>
+        </g>
+      </svg>
+    </div>
+    <div class="opts" id="q5">
+      <button class="opt-btn" onclick="pick(5,'w',this)"><span class="opt-icon">&#x2708;&#xFE0F;</span>The Airplane</button>
+      <button class="opt-btn" onclick="pick(5,'w',this)"><span class="opt-icon">&#x1F69B;</span>The Truck</button>
+      <button class="opt-btn" onclick="pick(5,'w',this)"><span class="opt-icon">&#x1F5A8;&#xFE0F;</span>The Printer</button>
+      <button class="opt-btn" onclick="pick(5,'c',this)"><span class="opt-icon">&#x1F916;</span>The Drawing Robot</button>
+    </div>
+    <div class="feedback" id="f5"></div>
+  </div>
+</div>
+
+<div class="done-banner" id="done">
+  <span class="done-emoji">&#x1F3C6;</span>
+  <h2>Quest Complete, Faris!</h2>
+  <p id="dmsg">You are a true champion explorer!</p>
+</div>
+</div>
+
+<!-- REWARD OVERLAY -->
+<div id="reward-overlay" onclick="closeReward()">
+  <div id="reward-box">
+    <div id="reward-pic"></div>
+    <div id="reward-msg"></div>
+    <button class="reward-close-btn" onclick="closeReward()">OK! &#x2713;</button>
+  </div>
+</div>
+
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="Toggle music">&#x1F3B5;</button>
+<div class="flash" id="flash"><div class="flash-inner" id="ficon"></div></div>
 
 <script>
-let i=0,s=0; const qs=document.querySelectorAll('.q');
-const clap=document.getElementById('clap');
-const cheers=["👏 Go Faris Go!","🎉 Awesome Faris!","⭐ Great job Faris!","🚀 Keep going Faris!","🥳 Champion Faris!"];
+/* ── QUIZ ── */
+var sc=0,tot=5,finished=false;
+var attempts={1:0,2:0,3:0,4:0,5:0};
+var solved={1:false,2:false,3:false,4:false,5:false};
+var ok={1:["Flour and Flower sound EXACTLY the same! So clever! 🌸","YES! They sound identical - you cracked it! 🌟"],2:["YES! Pepper is what Faris is allergic to! 🌶️","That's right - pepper is the culprit! 🕵️"],3:["YES! Spiderman! THWIP THWIP! 🕷️","AMAZING! You found your favourite hero! 🏆"],4:["YES! 6 YEARS old - not 7 chickens! Haha! 🎂","That's right! Not 5 eggs old! You are SIX! 🌟"],5:["YES! The Drawing Robot was last! 🤖🎁","That's right - your newest toy! Smart! 🌟"]};
+var no={1:["Those two sound different! Try again! 👂","Not quite! Say them out loud and listen! 🔊"],2:["That's yummy but not it! Think spicy! 🌶️","Oops! The sneaky one is spicy! Try again! 👀"],3:["That hero is cool but not yours! Try again! 🕸️","Not this one! Your hero shoots webs! 🕷️"],4:["Haha! Are you really that many chickens old?! 🐔 Try again!","Cars don't have birthdays! Count the candles! 🎂"],5:["You had that before the robot! Try again! 🎁","Find the one with the purple glow! 👀"]};
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function fls(e){var el=document.getElementById('flash');document.getElementById('ficon').textContent=e;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},800)}
 
-function ans(ok){
-const q=qs[i];
-const fb=q.querySelector('.fb');
-const ch=q.querySelector('.cheer');
+/* ── REWARDS ── */
+var SVG_ICECREAM_CHOC = '<rect x="0" y="0" width="310" height="210" rx="18" fill="#FFF3F0"/><g transform="translate(20,5)"><polygon points="60,175 22,88 98,88" fill="#EF9F27" stroke="#BA7517" stroke-width="2"/><line x1="60" y1="175" x2="40" y2="108" stroke="#BA7517" stroke-width="1.2"/><line x1="60" y1="175" x2="60" y2="88" stroke="#BA7517" stroke-width="1.2"/><line x1="60" y1="175" x2="80" y2="108" stroke="#BA7517" stroke-width="1.2"/><line x1="26" y1="98" x2="94" y2="98" stroke="#BA7517" stroke-width="1"/><line x1="24" y1="110" x2="96" y2="110" stroke="#BA7517" stroke-width="1"/><ellipse cx="60" cy="82" rx="35" ry="30" fill="#F4C0D1" stroke="#D4537E" stroke-width="2"/><ellipse cx="60" cy="54" rx="29" ry="26" fill="#6B3A2A" stroke="#3D1F14" stroke-width="2"/><ellipse cx="60" cy="28" rx="23" ry="20" fill="#FAEEDA" stroke="#EF9F27" stroke-width="2"/><rect x="46" y="74" width="7" height="3" rx="1.5" fill="#E24B4A" transform="rotate(-30 46 74)"/><rect x="66" y="77" width="7" height="3" rx="1.5" fill="#534AB7" transform="rotate(20 66 77)"/><rect x="54" y="84" width="7" height="3" rx="1.5" fill="#1D9E75" transform="rotate(-10 54 84)"/><circle cx="60" cy="10" r="7" fill="#E24B4A" stroke="#A32D2D" stroke-width="1.5"/><path d="M60 4 Q68 -4 73 2" fill="none" stroke="#639922" stroke-width="2" stroke-linecap="round"/></g><g transform="translate(165,25)"><rect x="0" y="0" width="110" height="78" rx="10" fill="#6B3A2A" stroke="#3D1F14" stroke-width="2"/><line x1="28" y1="0" x2="28" y2="78" stroke="#3D1F14" stroke-width="2"/><line x1="56" y1="0" x2="56" y2="78" stroke="#3D1F14" stroke-width="2"/><line x1="84" y1="0" x2="84" y2="78" stroke="#3D1F14" stroke-width="2"/><line x1="0" y1="39" x2="110" y2="39" stroke="#3D1F14" stroke-width="2"/><rect x="8" y="8" width="12" height="5" rx="2.5" fill="#8B5A4A" opacity=".7"/><rect x="36" y="8" width="12" height="5" rx="2.5" fill="#8B5A4A" opacity=".7"/><rect x="64" y="8" width="12" height="5" rx="2.5" fill="#8B5A4A" opacity=".7"/><rect x="92" y="8" width="12" height="5" rx="2.5" fill="#8B5A4A" opacity=".7"/><path d="M0 48 L0 78 Q10 83 20 78 L20 48 Z" fill="#E24B4A" stroke="#A32D2D" stroke-width="1"/></g><text x="155" y="200" text-anchor="middle" font-size="16" font-weight="bold" fill="#633806" font-family="Nunito,sans-serif">Ice Cream + Chocolate! Yum!</text>';
 
-if(ok){
-s++; score.textContent=s;
-fb.textContent='✅ Correct!';
-fb.className='fb good';
-ch.textContent=cheers[Math.floor(Math.random()*cheers.length)];
-clap.currentTime=0; clap.play().catch(()=>{});
-}else{
-fb.textContent='❌ Nice try!';
-fb.className='fb bad';
-ch.textContent='';
+var SVG_CANDY = '<rect x="0" y="0" width="310" height="210" rx="18" fill="#FDEEFF"/><rect x="146" y="130" width="8" height="70" rx="4" fill="#D3D1C7" stroke="#B4B2A9" stroke-width="1"/><ellipse cx="150" cy="128" rx="65" ry="50" fill="#F4C0D1" stroke="#D4537E" stroke-width="1" opacity=".7"/><ellipse cx="126" cy="118" rx="50" ry="42" fill="#ED93B1" stroke="#D4537E" stroke-width="1" opacity=".8"/><ellipse cx="174" cy="113" rx="48" ry="40" fill="#F4C0D1" stroke="#D4537E" stroke-width="1" opacity=".8"/><ellipse cx="150" cy="98" rx="55" ry="45" fill="#F9D4E4" stroke="#D4537E" stroke-width="1" opacity=".9"/><ellipse cx="132" cy="90" rx="40" ry="35" fill="#F4C0D1" stroke="#D4537E" stroke-width="1"/><ellipse cx="168" cy="88" rx="38" ry="33" fill="#ED93B1" stroke="#D4537E" stroke-width="1"/><ellipse cx="150" cy="75" rx="45" ry="38" fill="#F9D4E4" stroke="#D4537E" stroke-width="1"/><ellipse cx="136" cy="67" rx="32" ry="28" fill="#F4C0D1" stroke="#D4537E" stroke-width="1.2"/><ellipse cx="165" cy="65" rx="30" ry="26" fill="#ED93B1" stroke="#D4537E" stroke-width="1.2"/><ellipse cx="150" cy="55" rx="38" ry="32" fill="#F9D4E4" stroke="#D4537E" stroke-width="1.2"/><text x="60" y="52" font-size="22">&#x2728;</text><text x="225" y="48" font-size="18">&#x2728;</text><text x="35" y="110" font-size="14">&#x2B50;</text><text x="258" y="105" font-size="14">&#x2B50;</text><text x="150" y="200" text-anchor="middle" font-size="16" font-weight="bold" fill="#D4537E" font-family="Nunito,sans-serif">Cotton Candy! Fluffy and sweet!</text>';
+
+var SVG_FUNNY = '<rect x="0" y="0" width="310" height="210" rx="18" fill="#FFF3F0"/><g transform="translate(35,5)"><circle cx="120" cy="100" r="88" fill="#F5C4B3" stroke="#D85A30" stroke-width="3"/><ellipse cx="88" cy="82" rx="24" ry="24" fill="white" stroke="#333" stroke-width="2"/><ellipse cx="152" cy="82" rx="24" ry="24" fill="white" stroke="#333" stroke-width="2"/><path d="M88 82 Q88 68 97 73 Q106 78 99 86 Q92 94 86 89" fill="none" stroke="#534AB7" stroke-width="2.5" stroke-linecap="round"/><circle cx="88" cy="82" r="5" fill="#534AB7"/><path d="M152 82 Q152 68 161 73 Q170 78 163 86 Q156 94 150 89" fill="none" stroke="#534AB7" stroke-width="2.5" stroke-linecap="round"/><circle cx="152" cy="82" r="5" fill="#534AB7"/><ellipse cx="68" cy="108" rx="17" ry="11" fill="#F09595" opacity=".5"/><ellipse cx="172" cy="108" rx="17" ry="11" fill="#F09595" opacity=".5"/><path d="M78 124 Q120 158 162 124" fill="#A32D2D" stroke="#A32D2D" stroke-width="2"/><ellipse cx="120" cy="136" rx="32" ry="18" fill="#A32D2D"/><ellipse cx="120" cy="152" rx="20" ry="13" fill="#F09595" stroke="#D4537E" stroke-width="1.5"/><ellipse cx="20" cy="96" rx="20" ry="26" fill="#F5C4B3" stroke="#D85A30" stroke-width="2"/><ellipse cx="220" cy="96" rx="20" ry="26" fill="#F5C4B3" stroke="#D85A30" stroke-width="2"/><path d="M48 32 Q72 6 94 28" fill="none" stroke="#633806" stroke-width="7" stroke-linecap="round"/><path d="M94 28 Q120 2 144 26" fill="none" stroke="#633806" stroke-width="7" stroke-linecap="round"/><path d="M144 26 Q164 8 184 30" fill="none" stroke="#633806" stroke-width="7" stroke-linecap="round"/><text x="-12" y="58" font-size="22">&#x2B50;</text><text x="218" y="55" font-size="22">&#x1F4AB;</text><text x="200" y="170" font-size="18">&#x1F635;</text><text x="-18" y="170" font-size="18">&#x1F300;</text></g><text x="155" y="200" text-anchor="middle" font-size="14" font-weight="bold" fill="#A32D2D" font-family="Nunito,sans-serif">Try again! You can do it! &#x1F4AA;</text>';
+
+function showReward(type) {
+  var overlay = document.getElementById('reward-overlay');
+  var pic = document.getElementById('reward-pic');
+  var msg = document.getElementById('reward-msg');
+  if (type === 'first') {
+    pic.innerHTML = '<svg width="310" height="210" viewBox="0 0 310 210" xmlns="http://www.w3.org/2000/svg">' + SVG_ICECREAM_CHOC + '</svg>';
+    msg.textContent = 'Amazing! First try! Here is your reward! 🍦🍫';
+  } else if (type === 'second') {
+    pic.innerHTML = '<svg width="310" height="210" viewBox="0 0 310 210" xmlns="http://www.w3.org/2000/svg">' + SVG_CANDY + '</svg>';
+    msg.textContent = 'Good job! Second try! Cotton candy for you! 🍭';
+  } else {
+    pic.innerHTML = '<svg width="310" height="210" viewBox="0 0 310 210" xmlns="http://www.w3.org/2000/svg">' + SVG_FUNNY + '</svg>';
+    msg.textContent = 'Oops! Wrong answer! Try again! 😜';
+  }
+  overlay.style.display = 'flex';
+  setTimeout(function(){ overlay.classList.add('show'); }, 10);
+}
+function closeReward() {
+  var o = document.getElementById('reward-overlay');
+  o.classList.remove('show');
+  setTimeout(function(){ o.style.display='none'; }, 300);
 }
 
-setTimeout(()=>{
-q.classList.remove('active'); i++;
-if(i<qs.length){qs[i].classList.add('active');}
-else{done.style.display='block';}
-},1600);
+function pick(q, t, btn) {
+  if (solved[q]) return;
+  attempts[q]++;
+  var fb = document.getElementById('f'+q);
+  var bs = document.querySelectorAll('#q'+q+' .opt-btn');
+  if (t === 'c') {
+    solved[q] = true;
+    sc++;
+    for (var i=0; i<bs.length; i++) {
+      bs[i].classList.add('locked');
+      if (bs[i].getAttribute('onclick').indexOf("'c'") > -1) bs[i].classList.add('correct');
+    }
+    document.getElementById('s'+q).textContent = '🌟';
+    document.getElementById('s'+q).classList.add('lit');
+    document.getElementById('slbl').textContent = ' '+sc+' / '+tot+' stars';
+    fb.textContent = rnd(ok[q]); fb.className = 'feedback fb-ok';
+    fls(['🌟','🎉','🚀','🏆','🤖'][Math.floor(Math.random()*5)]);
+    playCorrect();
+    var rtype = attempts[q] === 1 ? 'first' : 'second';
+    setTimeout(function(){ showReward(rtype); }, 400);
+    var done=0; for(var k in solved){ if(solved[k]) done++; }
+    if (done === tot && !finished) {
+      finished = true;
+      setTimeout(function(){
+        var b=document.getElementById('done'); b.style.display='block';
+        var m=sc===5?'🌟 PERFECT SCORE! You are the GREATEST explorer ever, Faris! 🌟':sc>=3?'You got '+sc+' out of 5 - brilliant job, champion! 🎉':'You got '+sc+' out of 5 - keep exploring! 💪';
+        document.getElementById('dmsg').textContent=m;
+        playWin();
+        var cols=['#E24B4A','#534AB7','#1D9E75','#EF9F27','#D4537E'];
+        for(var i=0;i<30;i++){(function(){var el=document.createElement('div');el.className='cp';el.style.left=Math.random()*100+'vw';el.style.background=cols[Math.floor(Math.random()*cols.length)];el.style.width=(8+Math.random()*8)+'px';el.style.height=(8+Math.random()*8)+'px';el.style.borderRadius=Math.random()>.5?'50%':'3px';el.style.animationDuration=(1.5+Math.random()*2)+'s';el.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(el);setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},4000)})()}
+      }, 800);
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(function(){ btn.classList.remove('wrong'); btn.style.opacity='.4'; btn.disabled=true; }, 600);
+    fb.textContent = rnd(no[q]); fb.className = 'feedback fb-no';
+    fls(['😅','🤔','👀','🐔','🥚'][Math.floor(Math.random()*5)]);
+    playWrong();
+    setTimeout(function(){ showReward('wrong'); }, 350);
+  }
 }
+
+/* ── MUSIC ── */
+var AC=null,muted=false,bgLoop=null,bgPlaying=false;
+var MELODY=[523.25,659.25,783.99,880,783.99,659.25,523.25,392,440,523.25,659.25,523.25,392,440,523.25,659.25,783.99,659.25,523.25,440,392,329.63,392,523.25,659.25,783.99,880,1046.5,880,783.99,659.25,523.25,440,392,523.25,659.25];
+var BOING=[261.63,329.63,392,523.25,659.25,783.99,1046.5];
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC}
+function playNote(f,t,d,v,ctx){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d*.85);o.start(t);o.stop(t+d)}
+function playBoing(f,t,ctx){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f*.5,t);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.08);o.frequency.exponentialRampToValueAtTime(f*.8,t+.22);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.28)}
+function playBass(f,t,ctx){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(f/2,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)}
+function scheduleBgMusic(){if(muted)return;var ctx=getAC(),now=ctx.currentTime+.05,beat=60/176,noteLen=beat*.85,totalDur=MELODY.length*beat;for(var i=0;i<MELODY.length;i++){var t=now+i*beat;playNote(MELODY[i],t,noteLen,.22,ctx);if(i%3===0)playBoing(BOING[Math.floor(Math.random()*BOING.length)],t+beat*.5,ctx);if(i%4===0||i%4===2)playBass(MELODY[i],t,ctx)}bgLoop=setTimeout(scheduleBgMusic,(totalDur-.1)*1000)}
+function startBgMusic(){if(bgPlaying)return;bgPlaying=true;var ctx=getAC();if(ctx.state==='suspended')ctx.resume();scheduleBgMusic();document.getElementById('musicBtn').textContent='🎵';document.getElementById('musicBtn').classList.remove('muted')}
+function stopBgMusic(){bgPlaying=false;if(bgLoop){clearTimeout(bgLoop);bgLoop=null}}
+function toggleMusic(){muted=!muted;var btn=document.getElementById('musicBtn');if(muted){stopBgMusic();btn.textContent='🔇';btn.classList.add('muted');btn.style.animation='none'}else{btn.textContent='🎵';btn.classList.remove('muted');btn.style.animation='';startBgMusic()}}
+function playCorrect(){if(muted)return;var ctx=getAC(),now=ctx.currentTime;[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='triangle';o.frequency.setValueAtTime(f,now);g.gain.setValueAtTime(0,now+i*.09);g.gain.linearRampToValueAtTime(.35,now+i*.09+.01);g.gain.exponentialRampToValueAtTime(.001,now+i*.09+.35);o.start(now+i*.09);o.stop(now+i*.09+.38)});playBoing(1046.5,now+.5,ctx)}
+function playWrong(){if(muted)return;var ctx=getAC(),now=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(440,now);o.frequency.linearRampToValueAtTime(220,now+.18);o.frequency.linearRampToValueAtTime(165,now+.36);o.frequency.linearRampToValueAtTime(130,now+.54);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.28,now+.02);g.gain.setValueAtTime(.28,now+.52);g.gain.exponentialRampToValueAtTime(.001,now+.65);o.start(now);o.stop(now+.7);var o2=ctx.createOscillator(),g2=ctx.createGain();o2.connect(g2);g2.connect(ctx.destination);o2.type='sine';o2.frequency.setValueAtTime(880,now+.05);o2.frequency.exponentialRampToValueAtTime(660,now+.22);g2.gain.setValueAtTime(0,now+.05);g2.gain.linearRampToValueAtTime(.15,now+.07);g2.gain.exponentialRampToValueAtTime(.001,now+.25);o2.start(now+.05);o2.stop(now+.28)}
+function playWin(){if(muted)return;var ctx=getAC(),now=ctx.currentTime;[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5,1046.5,1318.5,1568].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type=i<4?'sawtooth':'triangle';o.frequency.setValueAtTime(f,now+i*.1);g.gain.setValueAtTime(0,now+i*.1);g.gain.linearRampToValueAtTime(.3,now+i*.1+.02);g.gain.exponentialRampToValueAtTime(.001,now+i*.1+.18);o.start(now+i*.1);o.stop(now+i*.1+.2)});[.15,.35,.65,.95].forEach(function(t){playBoing(BOING[Math.floor(Math.random()*BOING.length)],now+t,ctx)})}
+function tryStart(){try{var ctx=getAC();ctx.resume().then(function(){startBgMusic()})}catch(e){}}
+window.addEventListener('load',function(){setTimeout(tryStart,400)});
+document.addEventListener('click',function s(){if(!bgPlaying&&!muted)tryStart();document.removeEventListener('click',s)},{once:true});
+document.addEventListener('touchstart',function s(){if(!bgPlaying&&!muted)tryStart();document.removeEventListener('touchstart',s)},{once:true});
 </script>
-</body></html>
+</body>
+</html>
