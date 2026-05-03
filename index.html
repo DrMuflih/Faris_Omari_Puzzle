@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventure Quiz for Kids</title>
+<style>
+body{font-family:Arial,sans-serif;background:linear-gradient(to bottom,#87CEEB,#fff);text-align:center;padding:20px;margin:0}
+.container{max-width:800px;margin:auto;background:white;padding:20px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+h1{color:#ff6600}.score{font-size:24px;margin-bottom:20px}
+.question{display:none}.question.active{display:block}
+img{width:250px;max-width:90%;border-radius:15px;margin:15px 0}
+button{display:block;width:90%;max-width:400px;margin:10px auto;padding:15px;font-size:20px;border:none;border-radius:12px;cursor:pointer;background:#4CAF50;color:white}
+.feedback{font-size:26px;margin-top:15px;font-weight:bold;min-height:40px}
+.correct{color:green}.wrong{color:red}.final{display:none;font-size:30px;color:#ff6600}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌟 Grand Explorer Quiz 🌟</h1>
+<div class="score">Score: <span id="score">0</span> / 5</div>
+
+<div class="question active"><h2>🎵 Sound Challenge</h2><p>Which two words sound the same?</p><button onclick="check(true)">Flour + Flower</button><button onclick="check(false)">Car + Bicycle</button><div class="feedback"></div></div>
+
+<div class="question"><h2>🤧 Allergy Mission</h2><p>Which one may make you sneeze?</p><button onclick="check(true)">Pepper</button><button onclick="check(false)">Pizza</button><button onclick="check(false)">Ice Cream</button><button onclick="check(false)">Cookies</button><div class="feedback"></div></div>
+
+<div class="question"><h2>🕷 Hero Costume Hunt</h2><p>Which suit looks like Spiderman?</p><button onclick="check(true)">Red & Blue Web Suit</button><button onclick="check(false)">Batman Suit</button><button onclick="check(false)">Superman Suit</button><button onclick="check(false)">Iron Helmet</button><div class="feedback"></div></div>
+
+<div class="question"><h2>🎂 Birthday Mission</h2><p>How old are you?</p><button onclick="check(true)">6 Candles 🎂</button><button onclick="check(false)">6 Chickens 🐔</button><button onclick="check(false)">5 Eggs 🥚</button><button onclick="check(false)">3 Cars 🚗</button><div class="feedback"></div></div>
+
+<div class="question"><h2>🤖 Toy Memory Challenge</h2><p>Which toy was the last gift?</p><button onclick="check(false)">Airplane ✈️</button><button onclick="check(false)">Truck 🚚</button><button onclick="check(false)">Printer 🖨️</button><button onclick="check(true)">Drawing Robot 🤖</button><div class="feedback"></div></div>
+
+<div class="final" id="finalMsg">🏆 AMAZING! You finished the quest! 🎉</div>
+</div>
+
+<script>
+let current=0, score=0;
+const questions=document.querySelectorAll('.question');
+function check(correct){
+let feedback=questions[current].querySelector('.feedback');
+if(correct){score++;document.getElementById('score').innerText=score;feedback.innerHTML='✅ Correct!';feedback.className='feedback correct';}
+else{feedback.innerHTML='❌ Wrong!';feedback.className='feedback wrong';}
+setTimeout(()=>{
+questions[current].classList.remove('active');
+current++;
+if(current<questions.length){questions[current].classList.add('active');}
+else{document.getElementById('finalMsg').style.display='block';}
+},1200);
+}
+</script>
+</body>
+</html>
