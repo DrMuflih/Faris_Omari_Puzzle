@@ -3,78 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kids Adventure Quiz v3</title>
+<title>Faris Quiz v4</title>
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#60a5fa,#fde68a);padding:20px}
-.wrap{max-width:900px;margin:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.wrap{max-width:920px;margin:auto;background:#fff;border-radius:24px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 h1{text-align:center;color:#ea580c}
 .score{text-align:center;font-size:24px;margin-bottom:18px}
 .q{display:none;text-align:center}.q.active{display:block}
 button{display:block;width:min(420px,95%);margin:10px auto;padding:14px;border:none;border-radius:14px;background:#22c55e;color:#fff;font-size:20px;cursor:pointer}
-.fb{min-height:40px;font-size:28px;font-weight:bold}
+.fb{min-height:44px;font-size:30px;font-weight:bold}
 .good{color:#16a34a}.bad{color:#dc2626}
-#done{display:none;text-align:center;font-size:32px;color:#9333ea}
-.music{display:flex;justify-content:center;gap:10px;margin-bottom:15px}
-.music button{width:auto;padding:10px 16px;font-size:16px;background:#3b82f6}
+#done{display:none;text-align:center;font-size:34px;color:#9333ea}
+.cheer{font-size:18px;color:#2563eb}
 </style>
 </head>
 <body>
 <div class='wrap'>
-<h1>🎵 Grand Explorer Quiz 🎵</h1>
+<h1>🌟 Faris Adventure Quiz 🌟</h1>
+<div class='score'>Score: <span id='score'>0</span> / 5</div>
 
-<div class="music">
-<button onclick="playMusic()">▶️ Play Music</button>
-<button onclick="pauseMusic()">⏸ Pause</button>
+<div class='q active'><h2>🎵 Which two sound the same?</h2>
+<button onclick='ans(true)'>Flour + Flower</button><button onclick='ans(false)'>Car + Bicycle</button><div class='fb'></div><div class='cheer'></div></div>
+
+<div class='q'><h2>🤧 Which may make you sneeze?</h2>
+<button onclick='ans(true)'>Pepper 🌶️</button><button onclick='ans(false)'>Pizza 🍕</button><button onclick='ans(false)'>Ice Cream 🍨</button><button onclick='ans(false)'>Cookies 🍪</button><div class='fb'></div><div class='cheer'></div></div>
+
+<div class='q'><h2>🕷 Which looks like a web hero suit?</h2>
+<button onclick='ans(true)'>Spiderman 🕷️</button><button onclick='ans(false)'>Dark Bat Suit</button><button onclick='ans(false)'>Blue Cape Suit</button><button onclick='ans(false)'>Gold Robot Suit</button><div class='fb'></div><div class='cheer'></div></div>
+
+<div class='q'><h2>🎂 How old are you?</h2>
+<button onclick='ans(true)'>6 Candles 🎂</button><button onclick='ans(false)'>7 Chickens 🐔</button><button onclick='ans(false)'>5 Eggs 🥚</button><button onclick='ans(false)'>3 Cars 🚗</button><div class='fb'></div><div class='cheer'></div></div>
+
+<div class='q'><h2>🤖 Which was your last gift?</h2>
+<button onclick='ans(false)'>Airplane ✈️</button><button onclick='ans(false)'>Truck 🚚</button><button onclick='ans(false)'>Printer 🖨️</button><button onclick='ans(true)'>Drawing Robot 🤖</button><div class='fb'></div><div class='cheer'></div></div>
+
+<div id='done'>🏆 AMAZING FARIS! You finished the adventure! 🎉</div>
 </div>
 
-<div class='score'>Score: <span id='score'>0</span> / 3</div>
-
-<div class='q active'>
-<h2>🎵 Which sounds the same?</h2>
-<button onclick='ans(true)'>Flour + Flower</button>
-<button onclick='ans(false)'>Car + Bicycle</button>
-<div class='fb'></div>
-</div>
-
-<div class='q'>
-<h2>🤧 Which makes you sneeze?</h2>
-<button onclick='ans(true)'>Pepper</button>
-<button onclick='ans(false)'>Pizza</button>
-<button onclick='ans(false)'>Cookies</button>
-<div class='fb'></div>
-</div>
-
-<div class='q'>
-<h2>🤖 Which was your last gift?</h2>
-<button onclick='ans(false)'>Truck</button>
-<button onclick='ans(false)'>Airplane</button>
-<button onclick='ans(true)'>Drawing Robot</button>
-<div class='fb'></div>
-</div>
-
-<div id='done'>🏆 You finished the adventure! 🎉</div>
-</div>
-
-<audio id="bgm" loop>
-<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73465.mp3?filename=kids-happy-fun-11254.mp3" type="audio/mpeg">
+<audio id="clap">
+<source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_12b0c7443e.mp3?filename=small-crowd-applause-6713.mp3" type="audio/mpeg">
 </audio>
 
 <script>
 let i=0,s=0; const qs=document.querySelectorAll('.q');
-const music=document.getElementById('bgm');
-
-function playMusic(){music.play();}
-function pauseMusic(){music.pause();}
+const clap=document.getElementById('clap');
+const cheers=["👏 Go Faris Go!","🎉 Awesome Faris!","⭐ Great job Faris!","🚀 Keep going Faris!","🥳 Champion Faris!"];
 
 function ans(ok){
-const fb=qs[i].querySelector('.fb');
-if(ok){s++;score.textContent=s;fb.textContent='✅ Awesome!';fb.className='fb good';}
-else{fb.textContent='❌ Try again!';fb.className='fb bad';}
+const q=qs[i];
+const fb=q.querySelector('.fb');
+const ch=q.querySelector('.cheer');
+
+if(ok){
+s++; score.textContent=s;
+fb.textContent='✅ Correct!';
+fb.className='fb good';
+ch.textContent=cheers[Math.floor(Math.random()*cheers.length)];
+clap.currentTime=0; clap.play().catch(()=>{});
+}else{
+fb.textContent='❌ Nice try!';
+fb.className='fb bad';
+ch.textContent='';
+}
+
 setTimeout(()=>{
-qs[i].classList.remove('active'); i++;
-if(i<qs.length) qs[i].classList.add('active');
-else done.style.display='block';
-},1200);
+q.classList.remove('active'); i++;
+if(i<qs.length){qs[i].classList.add('active');}
+else{done.style.display='block';}
+},1600);
 }
 </script>
 </body></html>
